@@ -8,48 +8,265 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0"
     />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <meta
+      name="description"
+      content="Offline browser-based object detection."
+    />
+
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="/favicon.svg"
+    />
+
     <title>ObjectSpotter</title>
   </head>
 
   <body>
-    <main>
-      <h1>ObjectSpotter</h1>
+    <main class="app">
 
-      <p>Browser-based object detection</p>
+      <header class="app-header">
+        <div class="brand">
+          <img
+            src="/favicon.svg"
+            alt=""
+            class="brand-logo"
+          />
 
-      <p>Proof of Concept</p>
+          <div>
+            <h1>ObjectSpotter</h1>
+            <p>Offline object detection workspace</p>
+          </div>
+        </div>
 
-      <section>
-        <h2>Model Status</h2>
+        <span class="local-badge">
+          Local processing
+        </span>
+      </header>
+
+      <section class="intro">
+        <p class="eyebrow">
+          COMPUTER VISION WORKSPACE
+        </p>
+
+        <h2>Discover objects in your images.</h2>
+
+        <p>
+          Select a local photograph, explore detections
+          and adjust the confidence threshold.
+          All inference runs inside your browser.
+        </p>
+      </section>
+
+      <div class="overview-grid">
+        <div class="metric">
+          <span>Detection model</span>
+          <strong>COCO-SSD</strong>
+          <small>Lite MobileNet V2</small>
+        </div>
+
+        <div class="metric">
+          <span>Inference runtime</span>
+          <strong>TensorFlow.js</strong>
+          <small>Browser-based inference</small>
+        </div>
+
+        <div class="metric">
+          <span>Data processing</span>
+          <strong>On-device</strong>
+          <small>No image uploads</small>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span class="eyebrow">MODEL STATUS</span>
 
         <p id="status" role="status">
           Initializing...
         </p>
-      </section>
+      </div>
 
-      <section>
-        <h2>Select an Image</h2>
+      <div class="workspace-grid">
 
-        <input
-          type="file"
-          id="image-input"
-          accept="image/jpeg,image/png,image/webp"
-          disabled
-        />
+        <section class="panel image-panel">
+          <div class="panel-header">
+            <div>
+              <p class="eyebrow">01 / INPUT</p>
+              <h2>Image workspace</h2>
+            </div>
+          </div>
 
-        <img
-          id="image-preview"
-          alt="Selected image"
-          hidden
-        />
-      </section>
+          <div class="file-control">
+            <label for="image-input">
+              Select a photograph
+            </label>
 
-      <section>
-        <h2>Detection Results</h2>
+            <input
+              type="file"
+              id="image-input"
+              accept="image/jpeg,image/png,image/webp"
+              disabled
+            />
 
-        <pre id="results">No predictions yet.</pre>
-      </section>
+            <small>
+              Supported formats: JPG, PNG and WEBP.
+            </small>
+          </div>
+
+          <div class="canvas-container">
+            <canvas
+              id="image-canvas"
+              aria-label="Image with detected object bounding boxes"
+              hidden
+            >
+              Your browser does not support HTML Canvas.
+            </canvas>
+
+            <p class="canvas-placeholder">
+              Select an image to start detecting objects.
+            </p>
+          </div>
+
+          <div class="confidence-legend">
+            <span>
+              <i class="legend-dot high"></i>
+              High (75–100%)
+            </span>
+
+            <span>
+              <i class="legend-dot medium"></i>
+              Medium (50–74%)
+            </span>
+
+            <span>
+              <i class="legend-dot low"></i>
+              Low (30–49%)
+            </span>
+          </div>
+
+          <p class="helper-text">
+            Colors represent model confidence,
+            not guaranteed detection accuracy.
+          </p>
+        </section>
+
+        <aside class="sidebar">
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">02 / CONTROL</p>
+                <h2>Detection settings</h2>
+              </div>
+            </div>
+
+            <label
+              for="confidence-threshold"
+              class="confidence-label"
+            >
+              Display confidence
+
+              <strong id="confidence-value">
+                50%
+              </strong>
+            </label>
+
+            <input
+              type="range"
+              id="confidence-threshold"
+              min="30"
+              max="100"
+              step="1"
+              value="50"
+              disabled
+            />
+
+            <div class="range-labels">
+              <span>30%</span>
+              <span>100%</span>
+            </div>
+
+            <div class="preset-buttons">
+              <button
+                type="button"
+                id="show-all"
+                disabled
+              >
+                Show all
+              </button>
+
+              <button
+                type="button"
+                id="high-confidence-only"
+                disabled
+              >
+                High confidence only
+              </button>
+            </div>
+
+            <p class="helper-text">
+              Changing the display threshold filters
+              existing predictions without repeating
+              model inference.
+            </p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">03 / OUTPUT</p>
+                <h2>Detection results</h2>
+              </div>
+            </div>
+
+            <p id="detection-summary">
+              No image analyzed yet.
+            </p>
+
+            <div class="table-container">
+              <table id="detection-table">
+                <thead>
+                  <tr>
+                    <th scope="col">#</th>
+                    <th scope="col">Object</th>
+                    <th scope="col">Confidence</th>
+                  </tr>
+                </thead>
+
+                <tbody id="detection-table-body">
+                  <tr>
+                    <td colspan="3">
+                      No image analyzed yet.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details class="debug-panel">
+              <summary>
+                Raw detector output (JSON)
+              </summary>
+
+              <pre id="results">No predictions yet.</pre>
+            </details>
+          </section>
+
+        </aside>
+
+      </div>
+
+      <footer class="app-footer">
+        <span>
+          ObjectSpotter — Advanced Programming 2026/27
+        </span>
+
+        <span>
+          Your images stay on your device.
+        </span>
+      </footer>
+
     </main>
 
     <script type="module" src="/src/main.js"></script>

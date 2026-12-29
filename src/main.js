@@ -1,48 +1,180 @@
 
 import './style.css'
 
-import * as tf from '@tensorflow/tfjs'
-import * as cocoSsd from '@tensorflow-models/coco-ssd'
+import {
+  initializeDetector,
+  detectObjects
+} from './detector.js'
+
+import { loadLocalImage } from './imageLoader.js'
+import { renderDetections } from './renderer.js'
+import {
+  filterPredictions,
+  getConfidenceBand,
+  HIGH_CONFIDENCE_MIN
+} from './predictions.js'
 
 // DOM elements
 const status = document.querySelector('#status')
 const imageInput = document.querySelector('#image-input')
-const imagePreview = document.querySelector('#image-preview')
+const canvas = document.querySelector('#image-canvas')
 const results = document.querySelector('#results')
+
+const confidenceInput =
+  document.querySelector('#confidence-threshold')
+
+const confidenceValue =
+  document.querySelector('#confidence-value')
+
+const detectionSummary =
+  document.querySelector('#detection-summary')
+
+const detectionTableBody =
+  document.querySelector('#detection-table-body')
+
+const showAllButton =
+  document.querySelector('#show-all')
+
+const highConfidenceButton =
+  document.querySelector('#high-confidence-only')
+
+// Configuration
+const DETECTION_MIN_SCORE = 0.3
 
 // Application state
 let model = null
-let imageUrl = null
+let currentImage = null
+let allPredictions = []
+let detectionTime = 0
 
-// Initialize TensorFlow.js and load the pretrained model
-async function initializeModel() {
+async function initializeApplication() {
   try {
-    status.textContent = 'Initializing TensorFlow.js...'
+    status.textContent =
+      'Initializing object detector...'
 
-    await tf.ready()
-
-    console.log('TensorFlow.js version:', tf.version.tfjs)
-    console.log('Active backend:', tf.getBackend())
-
-    status.textContent = 'Loading COCO-SSD model...'
-
-    model = await cocoSsd.load({
-      base: 'lite_mobilenet_v2',
-      modelUrl: '/models/coco-ssd/model.json'
-    })
+    model = await initializeDetector()
 
     status.textContent = 'Model ready.'
     imageInput.disabled = false
 
-    console.log('COCO-SSD model loaded successfully.')
   } catch (error) {
-    status.textContent = 'Model initialization failed.'
+    status.textContent =
+      'Model initialization failed.'
 
-    console.error('Model initialization error:', error)
+    console.error('Initialization error:', error)
   }
 }
 
-// Load a local image and execute object detection
+
+function renderPredictionTable(
+  predictions,
+  emptyMessage = 'No detections above the selected threshold.'
+) {
+  detectionTableBody.replaceChildren()
+
+  if (predictions.length === 0) {
+    const row = document.createElement('tr')
+    const cell = document.createElement('td')
+
+    cell.colSpan = 3
+    cell.textContent = emptyMessage
+
+    row.appendChild(cell)
+    detectionTableBody.appendChild(row)
+
+    return
+  }
+
+  predictions.forEach((prediction, index) => {
+    const row = document.createElement('tr')
+
+    const indexCell = document.createElement('td')
+    const classCell = document.createElement('td')
+    const confidenceCell = document.createElement('td')
+
+    indexCell.textContent = index + 1
+    classCell.textContent = prediction.class
+
+    confidenceCell.textContent =
+      `${(prediction.score * 100).toFixed(2)}%`
+
+    const band = getConfidenceBand(prediction.score)
+
+    confidenceCell.classList.add(
+      `confidence-${band}`
+    )
+
+    row.append(
+      indexCell,
+      classCell,
+      confidenceCell
+    )
+
+    detectionTableBody.appendChild(row)
+  })
+}
+
+
+function updateView() {
+  const threshold =
+    Number(confidenceInput.value) / 100
+
+  confidenceValue.textContent =
+    `${confidenceInput.value}%`
+
+  if (!currentImage) {
+    return
+  }
+
+  const visiblePredictions = filterPredictions(
+    allPredictions,
+    threshold
+  )
+
+  renderPredictionTable(visiblePredictions)
+
+  detectionSummary.textContent =
+  `Showing ${visiblePredictions.length} ` +
+  `of ${allPredictions.length} detections. ` +
+  `Image: ${currentImage.image.naturalWidth} × ` +
+  `${currentImage.image.naturalHeight} px. ` +
+  `Detection time: ${detectionTime.toFixed(2)} ms.`
+
+  try {
+    renderDetections(
+      canvas,
+      currentImage.image,
+      visiblePredictions
+    )
+
+    canvas.hidden = false
+
+    status.textContent =
+      `Detection completed in ` +
+      `${detectionTime.toFixed(0)} ms.`
+
+  } catch (error) {
+    canvas.hidden = true
+    status.textContent = 'Rendering failed.'
+
+    console.error('Rendering error:', error)
+  }
+}
+
+function clearCurrentImage() {
+  if (currentImage) {
+    currentImage.release()
+    currentImage = null
+  }
+
+  allPredictions = []
+  detectionTime = 0
+
+  canvas.hidden = true
+  canvas.width = 0
+  canvas.height = 0
+}
+
 async function handleImageSelection(event) {
   const file = event.target.files[0]
 
@@ -51,85 +183,116 @@ async function handleImageSelection(event) {
   }
 
   imageInput.disabled = true
+  confidenceInput.disabled = true
+
+  showAllButton.disabled = true
+  highConfidenceButton.disabled = true
+
+  clearCurrentImage()
+  renderPredictionTable([], 'Analyzing image...')
+
   results.textContent = 'Waiting for predictions...'
-  imagePreview.hidden = true
+  detectionSummary.textContent = 'Analyzing image...'
 
   let stage = 'Image loading'
+  let loadedImage = null
 
   try {
     status.textContent = 'Loading image...'
 
-    // Release the previous image URL
-    if (imageUrl) {
-      URL.revokeObjectURL(imageUrl)
-    }
-
-    // Create a local URL for the selected file
-    imageUrl = URL.createObjectURL(file)
-
-    imagePreview.src = imageUrl
-
-    // Wait until the image is decoded
-    await imagePreview.decode()
-
-    imagePreview.hidden = false
+    loadedImage = await loadLocalImage(file)
 
     console.log('Image dimensions:', {
-      width: imagePreview.naturalWidth,
-      height: imagePreview.naturalHeight
+      width: loadedImage.image.naturalWidth,
+      height: loadedImage.image.naturalHeight
     })
 
     stage = 'Object detection'
 
-    status.textContent = 'Running object detection...'
+    status.textContent =
+      'Running object detection...'
 
-    const startTime = performance.now()
-
-    const predictions = await model.detect(
-      imagePreview,
-      20,
-      0.5
+    const {
+      predictions,
+      elapsedTime
+    } = await detectObjects(
+      model,
+      loadedImage.image,
+      DETECTION_MIN_SCORE
     )
 
-    const elapsedTime = performance.now() - startTime
+    // Transfer the image to the application state.
+    currentImage = loadedImage
+    loadedImage = null
 
-    // Display and inspect the actual predictions
+    allPredictions = predictions
+    detectionTime = elapsedTime
+
+    // Preserve unfiltered detector output.
     results.textContent = JSON.stringify(
-      predictions,
+      allPredictions,
       null,
       2
     )
 
-    console.log('Predictions:', predictions)
-    console.table(predictions)
+    console.log('Predictions:', allPredictions)
+    console.table(allPredictions)
 
     console.log(
       'Detection time:',
-      elapsedTime.toFixed(2),
+      detectionTime.toFixed(2),
       'ms'
     )
 
-    status.textContent =
-      `Detection completed: ${predictions.length} objects ` +
-      `in ${elapsedTime.toFixed(0)} ms.`
+    confidenceInput.disabled = false
+    showAllButton.disabled = false
+    highConfidenceButton.disabled = false
+
+    updateView()
 
   } catch (error) {
     status.textContent = `${stage} failed.`
 
     results.textContent = 'No results available.'
+    detectionSummary.textContent = 'Analysis failed.'
 
     console.error(`${stage} error:`, error)
+    renderPredictionTable([], 'Analysis failed.')
+
   } finally {
+    if (loadedImage) {
+      loadedImage.release()
+    }
+
     imageInput.disabled = false
     imageInput.value = ''
   }
 }
 
-// Register the image selection event
 imageInput.addEventListener(
   'change',
   handleImageSelection
 )
 
-// Start the application
-initializeModel()
+confidenceInput.addEventListener(
+  'input',
+  updateView
+)
+
+function setDisplayThreshold(score) {
+  confidenceInput.value = String(
+    Math.round(score * 100)
+  )
+
+  updateView()
+}
+
+showAllButton.addEventListener('click', () => {
+  setDisplayThreshold(DETECTION_MIN_SCORE)
+})
+
+highConfidenceButton.addEventListener('click', () => {
+  setDisplayThreshold(HIGH_CONFIDENCE_MIN)
+})
+
+initializeApplication()
