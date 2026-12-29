@@ -1,60 +1,134 @@
+
 import './style.css'
-import heroImg from './assets/hero.png'
-import javascriptLogo from './assets/javascript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.js'
 
-document.querySelector('#app').innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${javascriptLogo}" class="framework" alt="JavaScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.js</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+import * as tf from '@tensorflow/tfjs'
+import * as cocoSsd from '@tensorflow-models/coco-ssd'
 
-<div class="ticks"></div>
+// DOM elements
+const status = document.querySelector('#status')
+const imageInput = document.querySelector('#image-input')
+const imagePreview = document.querySelector('#image-preview')
+const results = document.querySelector('#results')
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-          <img class="button-icon" src="${javascriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+// Application state
+let model = null
+let imageUrl = null
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+// Initialize TensorFlow.js and load the pretrained model
+async function initializeModel() {
+  try {
+    status.textContent = 'Initializing TensorFlow.js...'
 
-setupCounter(document.querySelector('#counter'))
+    await tf.ready()
+
+    console.log('TensorFlow.js version:', tf.version.tfjs)
+    console.log('Active backend:', tf.getBackend())
+
+    status.textContent = 'Loading COCO-SSD model...'
+
+    model = await cocoSsd.load({
+      base: 'lite_mobilenet_v2'
+    })
+
+    status.textContent = 'Model ready.'
+    imageInput.disabled = false
+
+    console.log('COCO-SSD model loaded successfully.')
+  } catch (error) {
+    status.textContent = 'Model initialization failed.'
+
+    console.error('Model initialization error:', error)
+  }
+}
+
+// Load a local image and execute object detection
+async function handleImageSelection(event) {
+  const file = event.target.files[0]
+
+  if (!file || !model) {
+    return
+  }
+
+  imageInput.disabled = true
+  results.textContent = 'Waiting for predictions...'
+  imagePreview.hidden = true
+
+  let stage = 'Image loading'
+
+  try {
+    status.textContent = 'Loading image...'
+
+    // Release the previous image URL
+    if (imageUrl) {
+      URL.revokeObjectURL(imageUrl)
+    }
+
+    // Create a local URL for the selected file
+    imageUrl = URL.createObjectURL(file)
+
+    imagePreview.src = imageUrl
+
+    // Wait until the image is decoded
+    await imagePreview.decode()
+
+    imagePreview.hidden = false
+
+    console.log('Image dimensions:', {
+      width: imagePreview.naturalWidth,
+      height: imagePreview.naturalHeight
+    })
+
+    stage = 'Object detection'
+
+    status.textContent = 'Running object detection...'
+
+    const startTime = performance.now()
+
+    const predictions = await model.detect(
+      imagePreview,
+      20,
+      0.5
+    )
+
+    const elapsedTime = performance.now() - startTime
+
+    // Display and inspect the actual predictions
+    results.textContent = JSON.stringify(
+      predictions,
+      null,
+      2
+    )
+
+    console.log('Predictions:', predictions)
+    console.table(predictions)
+
+    console.log(
+      'Detection time:',
+      elapsedTime.toFixed(2),
+      'ms'
+    )
+
+    status.textContent =
+      `Detection completed: ${predictions.length} objects ` +
+      `in ${elapsedTime.toFixed(0)} ms.`
+
+  } catch (error) {
+    status.textContent = `${stage} failed.`
+
+    results.textContent = 'No results available.'
+
+    console.error(`${stage} error:`, error)
+  } finally {
+    imageInput.disabled = false
+    imageInput.value = ''
+  }
+}
+
+// Register the image selection event
+imageInput.addEventListener(
+  'change',
+  handleImageSelection
+)
+
+// Start the application
+initializeModel()

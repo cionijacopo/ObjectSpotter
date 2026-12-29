@@ -57,12 +57,29 @@ Open the local URL displayed in the terminal.
 
 ## Project Status
 
-The development environment and GitHub repository
-have been configured.
+Phase 1 - Project Setup: completed.
+Phase 2 - Proof of Concept: functionally validated.
 
-The initial Vite scaffold builds successfully.
-Object detection and offline model integration
-have not yet been implemented or verified.
+The application currently supports:
+
+- TensorFlow.js initialization.
+- COCO-SSD Lite MobileNet V2 model loading.
+- Local image selection and decoding.
+- Browser-based object detection.
+- JSON prediction output.
+- Confidence scores and bounding box coordinates.
+- Detection time measurement.
+- Basic error handling.
+
+Five detection experiments have been successfully
+executed in Google Chrome using the WebGL backend.
+
+Both development and production environments
+have been tested.
+
+The model is currently loaded from an external
+source. Offline model integration and graphical
+bounding box rendering are the next milestones.
 
 ## Documentation
 

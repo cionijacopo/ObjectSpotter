@@ -26,17 +26,23 @@ These are planning estimates, not measured durations.
 - [x] Configure SSH authentication.
 - [x] Push initial commit.
 - [x] Configure main as default branch.
-- [ ] Verify starter page in browser.
-- [ ] Review and commit initial documentation.
+- [x] Verify starter page in browser.
+- [x] Review and commit initial documentation.
 
 ## Phase 2 - Proof of Concept (2h)
 
-- [ ] Initialize TensorFlow.js.
-- [ ] Load pretrained COCO-SSD model.
-- [ ] Load a local photograph.
-- [ ] Execute first real inference.
-- [ ] Inspect predictions.
-- [ ] Document results and commit.
+- [x] Initialize TensorFlow.js.
+- [x] Load pretrained COCO-SSD model.
+- [x] Load local photographs.
+- [x] Execute first real inference.
+- [x] Inspect predictions.
+- [x] Experiment with confidence thresholds.
+- [x] Analyze preliminary detection errors.
+- [x] Test multiple photographs.
+- [x] Verify production build and preview.
+- [x] Add a local SVG favicon.
+- [ ] Complete local AI usage log.
+- [ ] Commit and push Proof of Concept.
 
 ## Phase 3 - Offline Model Integration (2h)
 
