@@ -43,6 +43,7 @@ Configure the Node.js environment and install dependencies:
     nvm install
     nvm use
     npm ci
+    bash scripts/setup-model.sh
 
 ## Development
 
@@ -55,37 +56,42 @@ Open the local URL displayed in the terminal.
     npm run build
     npm run preview -- --host 127.0.0.1
 
+
 ## Project Status
 
-Phase 1 - Project Setup: completed.
-Phase 2 - Proof of Concept: functionally validated.
+- Phase 1 - Project Setup: completed.
+- Phase 2 - Proof of Concept: completed.
+- Phase 3 - Offline Model Integration: validated.
+- Phase 4 - Core Application Development: next.
 
 The application currently supports:
 
-- TensorFlow.js initialization.
-- COCO-SSD Lite MobileNet V2 model loading.
+- TensorFlow.js and COCO-SSD initialization.
+- Automated pretrained model setup.
+- Local model storage and checksum verification.
 - Local image selection and decoding.
 - Browser-based object detection.
 - JSON prediction output.
 - Confidence scores and bounding box coordinates.
 - Detection time measurement.
 - Basic error handling.
+- Offline execution after initial setup.
 
-Five detection experiments have been successfully
-executed in Google Chrome using the WebGL backend.
+Offline inference was successfully tested on
+29 December 2026 using the production build
+with external connectivity disabled.
 
-Both development and production environments
-have been tested.
+The next development milestone is the graphical
+application, including bounding box rendering,
+object labels and confidence filtering.
 
-The model is currently loaded from an external
-source. Offline model integration and graphical
-bounding box rendering are the next milestones.
 
 ## Documentation
 
 - [Requirements](docs/requirements.md)
 - [Development Roadmap](docs/roadmap.md)
 - [AI Usage Log](docs/ai-usage.md)
+- [Model Provenance](docs/model-provenance.md)
 
 ## License
 

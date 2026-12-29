@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Pretrained model assets downloaded during setup
+/public/models/coco-ssd/

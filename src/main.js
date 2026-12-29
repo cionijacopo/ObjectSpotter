@@ -27,7 +27,8 @@ async function initializeModel() {
     status.textContent = 'Loading COCO-SSD model...'
 
     model = await cocoSsd.load({
-      base: 'lite_mobilenet_v2'
+      base: 'lite_mobilenet_v2',
+      modelUrl: '/models/coco-ssd/model.json'
     })
 
     status.textContent = 'Model ready.'

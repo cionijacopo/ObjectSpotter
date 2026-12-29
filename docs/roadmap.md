@@ -41,18 +41,30 @@ These are planning estimates, not measured durations.
 - [x] Test multiple photographs.
 - [x] Verify production build and preview.
 - [x] Add a local SVG favicon.
-- [ ] Complete local AI usage log.
-- [ ] Commit and push Proof of Concept.
+- [x] Complete local AI usage log.
+- [x] Commit and push Proof of Concept.
+
 
 ## Phase 3 - Offline Model Integration (2h)
 
-- [ ] Download model manifest and weight files.
-- [ ] Record model provenance and licensing.
-- [ ] Configure local model loading.
-- [ ] Build application.
-- [ ] Disable external network access.
-- [ ] Reload application with browser cache disabled.
-- [ ] Verify offline inference.
+- [x] Identify the original model source.
+- [x] Download the model manifest.
+- [x] Download all five weight shards.
+- [x] Record and verify SHA-256 checksums.
+- [x] Configure local model loading.
+- [x] Verify local HTTP requests.
+- [x] Generate the production build.
+- [x] Verify model files in the production directory.
+- [x] Disable external network access.
+- [x] Reload with browser caching disabled.
+- [x] Verify offline inference.
+- [x] Compare remote and local model predictions.
+- [x] Implement automated model setup.
+- [x] Verify automated model setup.
+- [x] Document model provenance and licensing status.
+- [x] Exclude downloaded model assets from Git.
+- [ ] Commit and push offline integration.
+
 
 ## Phase 4 - Core Application Development (4h)
 
