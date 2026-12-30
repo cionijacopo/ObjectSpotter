@@ -173,4 +173,3 @@ test('renderer throws an error when the 2D context is unavailable', () => {
     /Canvas 2D context is unavailable/
   )
 })
-

@@ -203,9 +203,17 @@ development and will be reviewed before release.
 
 ## License
 
-The intended project license and third-party
-model redistribution terms will be reviewed
-before release.
+ObjectSpotter was developed as an academic project
+for the Advanced Programming course.
+
+No separate open-source license has been assigned
+to the application source code on the main branch.
+
+Third-party libraries and pretrained model assets
+remain subject to their respective licenses.
+
+See [Model Provenance](docs/model-provenance.md)
+for additional information.
 
 ## References
 

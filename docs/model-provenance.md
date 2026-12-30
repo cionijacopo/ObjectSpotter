@@ -36,6 +36,14 @@ during the initial setup.
 ObjectSpotter does not modify or retrain
 the original model.
 
+The referenced model card declares Apache 2.0.
+The application downloads the TensorFlow.js model
+from its original hosting endpoint.
+
+The equivalence of the licensing terms for the
+exact downloaded artifact has not been
+independently verified.
+
 ## Integrity
 
 The model consists of one JSON manifest
