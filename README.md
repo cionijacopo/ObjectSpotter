@@ -182,13 +182,19 @@ No model training or fine-tuning is performed.
 
 ## Project Status
 
-- Phase 1 - Project Setup: completed.
-- Phase 2 - Proof of Concept: completed.
-- Phase 3 - Offline Model Integration: completed.
-- Phase 4 - Core Application Development: completed.
-- Phase 5 - Testing and Validation: completed.
-- Phase 6 - Documentation and AI Log: in progress.
-- Phase 7 - Final Review and Release: pending.
+Technical development and validation are complete.
+
+The application was successfully installed
+from a clean GitHub clone and tested offline
+on 30 December 2026.
+
+All 19 automated tests passed.
+
+See the [Test Report](docs/test-report.md)
+for detailed validation results.
+
+Final examination documentation and release
+preparation remain pending.
 
 ## Documentation
 

@@ -260,8 +260,112 @@ ObjectSpotter demonstrates offline object
 detection and explicitly exposes relevant
 limitations of the underlying model.
 
-A clean installation from a fresh repository clone remains part of the
-final release review. A documented offline demonstration using a photo
-with verified usage rights would strengthen the reproducibility of the
-mistaken-detection example. No new test outcomes are asserted by this
-30 December 2026 document review.
+A clean installation from a fresh repository
+clone was successfully validated in OFF-003.
+
+
+## 12. Final Clean Installation and Offline Validation
+
+Test ID: OFF-003
+
+Date: 30 December 2026
+
+Validated commit: cb11bd6
+
+### Procedure
+
+The application was cloned from the public GitHub
+repository into an independent temporary directory.
+
+The installation procedure documented in the README
+was followed without using files from the original
+development directory.
+
+### Installation Results
+
+- Node.js: 24.24.0.
+- npm: 11.21.3.
+- Dependency installation: successful.
+- npm audit: zero reported vulnerabilities.
+- Model download: successful.
+- SHA-256 verification: 6/6 files passed.
+- Automated tests: 19/19 passed.
+- Production build: successful.
+- Source and production model assets: identical.
+
+Line, branch and function coverage remained at
+100% for predictions.js and renderer.js.
+
+### Offline Validation
+
+The production preview was served locally at
+http://127.0.0.1:4173/.
+
+External Internet connectivity was disabled by
+the student.
+
+The external curl request failed with a DNS
+resolution error, while the local HTTP server
+returned HTTP 200.
+
+The application was reloaded in an incognito
+browser window with HTTP caching disabled.
+
+The model initialized successfully and object
+detection was performed on a local photograph.
+
+### Observed Detection Results
+
+Image dimensions: 195 x 350 pixels.
+
+Display threshold: 30%.
+
+| Object | Confidence |
+| --- | ---: |
+| Cell phone | 94.09% |
+| Keyboard | 70.71% |
+| Potted plant | 57.65% |
+| Dining table | 34.84% |
+
+Visible detections: 4 of 4.
+
+Observed detection time: 76.20 ms.
+
+The Network panel displayed 12 requests,
+including the local image Blob URL.
+
+No external requests or HTTP failures were
+observed in the recorded Network panel.
+
+### Non-blocking Warnings
+
+npm reported install-script policy warnings
+for two indirect dependencies.
+
+Vite reported a JavaScript bundle size warning.
+
+Both installation and production build
+completed successfully.
+
+No unnecessary configuration changes were made.
+
+### Outcome
+
+PASS.
+
+The clean installation and offline inference
+demonstrate reproducibility on the tested
+macOS environment.
+
+The application is considered technically
+complete.
+
+### Limitations
+
+This validation was performed on the student's
+MacBook and does not establish compatibility
+with every operating system or browser.
+
+The observed inference time is descriptive,
+not a controlled performance benchmark.
+

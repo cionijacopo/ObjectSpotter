@@ -140,15 +140,40 @@ submission documents is deferred until the
 examination submission stage.
 
 
+
 ## Phase 7 - Final Review and Release (2h)
 
-- [ ] Review code.
-- [ ] Verify reproducibility from a clean setup.
-- [ ] Review project and third-party licenses.
-- [ ] Resolve obsolete master branch.
-- [ ] Prepare examination demonstration.
-- [ ] Review relevant theoretical concepts.
-- [ ] Prepare v1.0.0 release.
+- [x] Review application source code.
+- [x] Remove unused template files.
+- [x] Correct minor formatting issues.
+- [x] Review licensing and model provenance.
+- [x] Verify installation from a clean GitHub clone.
+- [x] Verify dependency installation.
+- [x] Verify model download and SHA-256 checksums.
+- [x] Execute all 19 automated tests.
+- [x] Verify production build.
+- [x] Verify offline application initialization.
+- [x] Verify offline object detection.
+- [x] Collect final validation evidence.
+- [x] Complete technical validation.
+- [ ] Verify official submission instructions.
+- [ ] Prepare additional technical report if required.
+- [ ] Finalize the AI usage log.
+- [ ] Create final release tag.
+- [ ] Submit the project.
+
+Technical development completed on
+30 December 2026.
+
+Validated application commit: cb11bd6.
+
+Final validation experiment: OFF-003.
+
+No additional features are planned.
+
+Live camera detection is retained as a possible
+future extension and is not required by B01.
+
 
 ## Development Method
 
