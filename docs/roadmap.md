@@ -63,36 +63,82 @@ These are planning estimates, not measured durations.
 - [x] Verify automated model setup.
 - [x] Document model provenance and licensing status.
 - [x] Exclude downloaded model assets from Git.
-- [ ] Commit and push offline integration.
+- [x] Commit and push offline integration.
+
 
 
 ## Phase 4 - Core Application Development (4h)
 
-- [ ] Implement application layout.
-- [ ] Implement image loader.
-- [ ] Implement detector module.
-- [ ] Implement Canvas renderer.
-- [ ] Display predictions and confidence scores.
-- [ ] Implement confidence filtering if feasible.
-- [ ] Handle application states and errors.
+- [x] Implement application layout.
+- [x] Implement image loader.
+- [x] Implement detector module.
+- [x] Implement Canvas renderer.
+- [x] Implement prediction filtering module.
+- [x] Display bounding boxes and class labels.
+- [x] Display confidence scores.
+- [x] Implement interactive confidence filtering.
+- [x] Implement detection results table.
+- [x] Display image dimensions and detection time.
+- [x] Preserve original JSON predictions.
+- [x] Implement confidence-based colors.
+- [x] Implement quick filtering presets.
+- [x] Implement responsive dark-mode interface.
+- [x] Handle application states and errors.
+- [x] Verify interactive features.
+- [x] Verify production build.
+- [x] Verify offline regression.
+- [x] Commit and push core application.
+
+Completed on 29 December 2026.
+
+Commit: 0ad1b1c
 
 ## Phase 5 - Testing and Validation (3h)
 
-- [ ] Prepare representative test photographs.
-- [ ] Test single and multiple objects.
-- [ ] Verify bounding box coordinates.
-- [ ] Analyze missed or mistaken detections.
-- [ ] Test invalid image and model loading errors.
-- [ ] Verify consecutive inference operations.
-- [ ] Repeat offline test and record evidence.
+- [x] Prepare representative test photographs.
+- [x] Test single and multiple objects.
+- [x] Verify bounding box coordinates.
+- [x] Implement prediction unit tests.
+- [x] Implement renderer integration tests.
+- [x] Execute all 19 automated tests.
+- [x] Measure code coverage of tested modules.
+- [x] Test invalid images.
+- [x] Test missing model assets.
+- [x] Verify error recovery.
+- [x] Verify consecutive inference operations.
+- [x] Verify Object URL resource management.
+- [x] Analyze missed or mistaken detections.
+- [x] Repeat offline validation.
+- [x] Create test report.
+- [x] Commit and push testing results.
+
+A dedicated performance benchmark was excluded
+following a student decision, as it was outside
+the primary project objectives.
+
+Completed on 29 December 2026.
+
+Commit: 0c59ecf
+
+
 
 ## Phase 6 - Documentation and AI Log (3h)
 
-- [ ] Complete README.
-- [ ] Document software architecture.
-- [ ] Document test cases and actual results.
-- [ ] Complete AI usage log.
-- [ ] Prepare final technical report.
+- [x] Complete README.
+- [x] Update project requirements.
+- [x] Document software architecture.
+- [x] Document test cases and actual results.
+- [x] Review compliance with the B01 assignment.
+- [x] Review technical documentation.
+- [ ] Finalize and publish the AI usage log.
+- [ ] Prepare a separate technical report if required.
+
+The technical documentation is complete.
+
+Final review of the AI usage log and any additional
+submission documents is deferred until the
+examination submission stage.
+
 
 ## Phase 7 - Final Review and Release (2h)
 

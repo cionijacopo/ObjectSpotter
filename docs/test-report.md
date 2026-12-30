@@ -1,4 +1,3 @@
-
 # ObjectSpotter - Test Report
 
 ## 1. Purpose
@@ -55,25 +54,31 @@ through manual browser testing.
 
 ## 4. Functional Validation
 
+The following manual results were recorded during development. Screenshot
+observations and student-reported follow-up checks are distinguished below.
+
 | Test ID | Description | Result |
 |---|---|---|
 | REN-001 | Bounding box rendering | PASS |
-| REN-002 | Rendering with filtered detections | PASS |
+| REN-002 | Rendering at a detector threshold of 0.5 | PASS |
 | REN-003 | Rendering of incorrect model predictions | PASS |
 | INT-001 | Interactive confidence filtering | PASS |
 | INT-002 | Detection table and statistics | PASS |
 | INT-003 | Confidence colors and filtering presets | PASS |
 
-Responsive layout and preservation of the
-original JSON predictions were also verified
-through manual testing.
+The REN tests and the visible results of INT-001, INT-002 and INT-003
+were reviewed using screenshots supplied by the student. The final preset,
+responsive-layout, JSON-expansion and no-repeat-inference checks were
+reported successful by the student. Network inactivity alone does not
+establish that no local inference was executed; the controller's event
+handlers also support the separation of filtering from inference.
 
 ## 5. Offline Validation
 
 | Test ID | Description | Result |
 |---|---|---|
-| OFF-001 | Offline Proof of Concept | PASS |
-| OFF-002 | Offline complete application | PASS |
+| OFF-001 | Offline Proof of Concept | PASS (screenshots and student confirmation) |
+| OFF-002 | Offline complete application | PASS (student-reported) |
 
 The model manifest and weight files are
 available locally after initial setup.
@@ -85,7 +90,40 @@ HTTP caching disabled.
 The application was reloaded and local image
 inference was successfully performed.
 
-A local static HTTP server is still required.
+A local static HTTP server is still required. The server delivers static
+files over the loopback interface; it does not perform inference or
+receive photographs for processing.
+
+### Reproduction procedure
+
+After initial setup, run the following from the project root:
+
+```bash
+npm run build
+shasum -a 256 -c docs/model-sha256.txt
+diff -rq public/models/coco-ssd dist/models/coco-ssd
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+Open `http://127.0.0.1:4173/`, disable the browser HTTP cache in DevTools,
+disable external connectivity while retaining loopback access, and reload
+the page. Verify that model initialization and local photo inference
+succeed and that the Network panel shows no external asset requests.
+
+An external HTTP request should fail while a request to the local preview
+should succeed. For example, from a separate terminal:
+
+```bash
+curl -I --connect-timeout 5 --max-time 10 https://www.google.com
+curl -I http://127.0.0.1:4173/
+```
+
+The initial offline test (OFF-001) had browser screenshots of local asset
+loading and inference, plus student confirmation of the connectivity and
+asset comparison checks. The complete-application regression (OFF-002)
+was reported successful by the student; individual terminal outputs and
+screenshots for that run were not supplied. The commands above describe
+the verification procedure, not a newly recorded execution.
 
 ## 6. Error Handling
 
@@ -98,6 +136,12 @@ A local static HTTP server is still required.
 | ERR-005 | Unavailable Canvas context (mock) | PASS |
 | ERR-006 | No visible detections | PASS |
 
+ERR-001 through ERR-004 were reported successful by the student.
+ERR-005 verifies that the renderer throws the expected exception with an
+unavailable mock Canvas context; it is not an end-to-end controller test.
+ERR-006 was covered by automated renderer tests and manual interactive
+checks. No new failure simulations were run during this report review.
+
 ## 7. Resource Management
 
 | Test ID | Description | Result |
@@ -105,8 +149,11 @@ A local static HTTP server is still required.
 | RES-001 | Consecutive image selection | PASS |
 | RES-002 | Resource release and error recovery | PASS |
 
-Temporary browser instrumentation was used
-to monitor Object URL creation and revocation.
+The proposed procedure used temporary browser instrumentation to monitor
+Object URL creation and revocation. Both tests were reported successful
+by the student; exact counter values were not supplied. The expected
+lifecycle is one active URL for the current valid image and no active
+image URL after a failed decoding operation in this scenario.
 
 This validation does not establish the absence
 of all possible JavaScript or GPU memory leaks.
@@ -144,6 +191,13 @@ returned prediction.
 
 This represents a model-level detection error,
 rather than a graphical rendering failure.
+
+Evidence: POC-003 (raw detector output) and REN-003 (Canvas rendering)
+on 29 December 2026. These observations used a detector threshold of 0.5.
+The photograph was obtained through Google Images; redistribution rights
+were not verified. The image is not included in this report. For a public
+demonstration, use a student-owned or appropriately licensed photograph,
+and record its actual results rather than assuming the same prediction.
 
 ### Case C - Low-Confidence Prediction
 
@@ -183,6 +237,9 @@ is outside the primary project scope.
 - Confidence scores do not guarantee accuracy.
 - Bounding box labels may overlap.
 - Automated coverage is limited to two modules.
+- Manual checks without attached evidence are student-reported.
+- The detector threshold and maximum detection count limit the
+  predictions available for display.
 - No formal dataset-wide accuracy metrics
   were calculated.
 - Resource testing is not a comprehensive
@@ -203,5 +260,8 @@ ObjectSpotter demonstrates offline object
 detection and explicitly exposes relevant
 limitations of the underlying model.
 
-A clean installation from a fresh repository
-clone remains part of the final release review.
+A clean installation from a fresh repository clone remains part of the
+final release review. A documented offline demonstration using a photo
+with verified usage rights would strengthen the reproducibility of the
+mistaken-detection example. No new test outcomes are asserted by this
+30 December 2026 document review.
